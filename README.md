@@ -3,7 +3,7 @@
 한자능력검정 **4·5급 하루 5자** 학습 노트 **「외워잇」** — 오늘 5자 · 활용 단어 · 기출 문제 · 미션 달력.
 피클 앱 안의 미니앱(`mini-apps/jun-hanja-note`)을 **서버 없이 열리는 웹판**으로 옮긴 것입니다.
 
-- 주소: <https://jjabseconomy0312.github.io/jun-hanja-note/>
+- 주소: <https://jjabseconomy0312.github.io/Joonhanja/>
 - 폰에서 위 주소를 열고 **홈 화면에 추가**하면 앱처럼 전체 화면으로 열립니다.
 
 ## 파일
