@@ -144,21 +144,21 @@
   .gloss{font-size:11.5px;color:var(--muted);margin-top:1px}
   .meta{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:0}
   .tip{font-size:11.5px;line-height:1.55;color:var(--ink2);margin:7px 0 0;padding-left:8px;border-left:2px solid var(--line2)}
-  /* ---------- 예시 단어: 읽어주기 · 뜻 · 예문 · 예문 뜻 ---------- */
-  .wwords{display:grid;gap:5px;margin-top:8px}
-  .wrow{display:grid;grid-template-columns:27px minmax(0,1fr);gap:7px;align-items:start;
-    background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+  /* ---------- 예시 단어: 한자 크게·진하게 · 글자별 훈음 · 뜻 · 예문 ---------- */
+  .wwords{display:grid;gap:6px;margin-top:8px}
+  .wrow{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px 9px}
   .cc.done .wrow{background:var(--card)}
-  .wspk{width:27px;height:27px;border-radius:8px;border:1px solid var(--blueline);background:var(--bluesoft);
-    color:var(--blue);font-size:13px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center;
-    transition:transform .1s,background .15s,border-color .15s}
-  .wspk:active{transform:scale(.92)}
-  .wspk.talking{background:var(--blue);border-color:var(--blue);color:#fff}
   .wmain{min-width:0}
-  .whd{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
-  .whd b{font-family:Hahmlet,Georgia,serif;font-size:14.5px;font-weight:700;line-height:1.25;letter-spacing:.02em}
-  .whd span{font-size:11.5px;font-weight:800;color:var(--ink2)}
-  .wmn{font-size:10.5px;line-height:1.45;color:var(--ink2);margin:2px 0 0}
+  .whd{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .whd b{font-family:Hahmlet,Georgia,serif;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:.04em;color:var(--ink)}
+  .whd span{font-size:12px;font-weight:800;color:var(--ink2)}
+  /* 글자마다 무슨 자인지 — 批(비평할 비) · 判(판단할 판) */
+  .whun{display:flex;flex-wrap:wrap;align-items:baseline;margin:4px 0 0;font-size:11px;line-height:1.5;color:var(--ink2)}
+  .whun span{display:inline-flex;align-items:baseline;white-space:nowrap}
+  .whun span + span::before{content:"·";margin:0 8px 0 1px;color:var(--muted)}
+  .whun b{font-family:Hahmlet,Georgia,serif;font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin-right:1px}
+  .whun i{font-style:normal;font-weight:700;color:var(--ink2)}
+  .wmn{font-size:10.5px;line-height:1.45;color:var(--ink2);margin:4px 0 0}
   .wex2{font-size:10.5px;line-height:1.5;margin:3px 0 0;padding-left:6px;border-left:2px solid var(--line2)}
   .wex2 b{font-weight:800;color:var(--red)}
   .wexm{font-size:10px;line-height:1.45;color:var(--muted);margin:2px 0 0}
@@ -365,7 +365,7 @@
       <div class="cchips" id="cchips"></div>
     </div>
     <div id="charcards"></div>
-    <p class="pfoot">카드의 <b>학습 완료</b>를 누르면 붉은 낙관이 찍혀요.<br>예시 단어의 <b>🔊</b>를 누르면 독음을 소리로 읽어 줘요.<br>5자를 다 익히고 단어·문제까지 마치면 오늘 미션이 달성됩니다.</p>
+    <p class="pfoot">카드의 <b>학습 완료</b>를 누르면 붉은 낙관이 찍혀요.<br>예시 단어는 한자를 크게, 글자마다 <b>훈음</b>을 함께 적어 두었어요.<br>5자를 다 익히고 단어·문제까지 마치면 오늘 미션이 달성됩니다.</p>
   </section>
 
   <section class="panel" id="p-words">
@@ -578,6 +578,27 @@
       ex: "숙제 [[분량]]이 생각보다 많았다.",
       exmean: "숙제의 많고 적은 정도가 생각보다 많았다는 뜻이에요." }
   };
+  /* 예시 단어 글자별 훈음 — work/hanja/hanja.csv(한국어문회 배정한자) 대표훈음에서 뽑았다 */
+  var HUN = {
+    "一":"한 일", "主":"임금 주", "件":"물건 건", "例":"법식 례", "供":"이바지할 공",
+    "假":"거짓 가", "傳":"전할 전", "分":"나눌 분", "判":"판단할 판", "利":"이할 리",
+    "力":"힘 력", "加":"더할 가", "原":"언덕 원", "問":"물을 문", "喩":"깨우칠 유",
+    "因":"인할 인", "學":"배울 학", "定":"정할 정", "察":"살필 찰", "實":"열매 실",
+    "對":"대할 대", "座":"자리 좌", "徵":"부를 징", "心":"마음 심", "想":"생각 상",
+    "憲":"법 헌", "批":"비평할 비", "承":"이을 승", "拔":"뽑을 발", "推":"밀 추",
+    "擇":"가릴 택", "擧":"들 거", "數":"셈 수", "料":"헤아릴 료", "斷":"끊을 단",
+    "會":"모일 회", "月":"달 월", "本":"근본 본", "條":"가지 조", "權":"권세 권",
+    "比":"견줄 비", "氣":"기운 기", "法":"법 법", "消":"사라질 소", "源":"근원 원",
+    "熱":"더울 열", "物":"물건 물", "現":"나타날 현", "理":"다스릴 리", "産":"낳을 산",
+    "用":"쓸 용", "疑":"의심할 의", "發":"필 발", "章":"글 장", "約":"맺을 약",
+    "結":"맺을 결", "給":"줄 급", "統":"거느릴 통", "經":"지날 경", "考":"생각할 고",
+    "薦":"천거할 천", "裁":"옷마를 재", "視":"볼 시", "觀":"볼 관", "言":"말씀 언",
+    "計":"셀 계", "討":"칠 토", "評":"평할 평", "話":"말씀 화", "說":"말씀 설",
+    "談":"말씀 담", "論":"논할 론", "議":"의논할 의", "象":"코끼리 상", "費":"쓸 비",
+    "資":"재물 자", "質":"바탕 질", "較":"견줄 교", "達":"통달할 달", "選":"가릴 선",
+    "遺":"남길 유", "重":"무거울 중", "量":"헤아릴 량", "項":"항목 항", "食":"밥 식",
+    "驗":"시험 험", "體":"몸 체"
+  };
   /* 그 날짜 단어 목록에서 한자어로 찾는다 */
   function wordOf(date, hanja){
     var set = setOf(date);
@@ -585,21 +606,28 @@
     if (Object.prototype.hasOwnProperty.call(EXTRA_WORDS, hanja)) return EXTRA_WORDS[hanja];
     return null;
   }
-  /* 예시 단어 — 읽어주기 단추 + 한자어·독음 + 뜻 + 예문 + 그 예문의 뜻 */
+  /* 글자마다 무슨 자인지 — 批(비평할 비) · 判(판단할 판) */
+  function hunLine(hanja){
+    var parts = [], i, ch;
+    for (i = 0; i < hanja.length; i++){
+      ch = hanja.charAt(i);
+      if (!HUN[ch]) continue;
+      parts.push('<span><b>' + esc(ch) + '</b><i>(' + esc(HUN[ch]) + ')</i></span>');
+    }
+    return parts.length ? '<p class="whun">' + parts.join('') + '</p>' : '';
+  }
+  /* 예시 단어 — 한자어(크게·진하게)·독음 + 글자별 훈음 + 뜻 + 예문 + 그 예문의 뜻 */
   function wordRows(list){
     return '<div class="wwords">' + list.map(function(hanja){
       var w = wordOf(active, hanja);
       var ex = w ? esc(w.ex).replace(/\[\[(.+?)\]\]/g, '<b>$1</b>') : '';
-      var say = w ? w.read : String(hanja);
-      return '<div class="wrow">' +
-        '<button class="wspk" type="button" data-act="say" data-say="' + esc(say) + '" aria-label="' + esc(say) + ' 읽어 주기">🔊</button>' +
-        '<div class="wmain">' +
+      return '<div class="wrow"><div class="wmain">' +
           '<div class="whd"><b>' + esc(hanja) + '</b>' + (w ? '<span>' + esc(w.read) + '</span>' : '') + '</div>' +
+          hunLine(hanja) +
           (w ? '<p class="wmn">' + esc(w.mean) + '</p>' : '') +
           (w ? '<p class="wex2">' + ex + '</p>' : '') +
           (w && w.exmean ? '<p class="wexm">→ ' + esc(w.exmean) + '</p>' : '') +
-        '</div>' +
-      '</div>';
+        '</div></div>';
     }).join('') + '</div>';
   }
 
@@ -874,43 +902,6 @@
   }
   if (saveBtnEl) saveBtnEl.addEventListener('click', saveNow);
 
-  /* ---------------- 소리로 읽어 주기 (speechSynthesis) ---------------- */
-  var sayWarned = false;
-  function pickKoVoice(){
-    try {
-      var vs = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < vs.length; i++){
-        if (String(vs[i].lang || '').toLowerCase().indexOf('ko') === 0) return vs[i];
-      }
-    } catch(e){}
-    return null;
-  }
-  function say(text, btn){
-    text = String(text == null ? '' : text).trim();
-    if (!text) return;
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined'){
-      toast('이 기기에서는 소리로 읽어 주기를 쓸 수 없어요. 옆의 독음을 보고 읽어 봐요.');
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR';
-      u.rate = 0.9;
-      u.pitch = 1;
-      var v = pickKoVoice();
-      if (v) u.voice = v;
-      var off = function(){ if (btn && btn.classList) btn.classList.remove('talking'); };
-      u.onend = off;
-      u.onerror = off;
-      if (btn && btn.classList) btn.classList.add('talking');
-      window.speechSynthesis.speak(u);
-    } catch(e){
-      if (btn) btn.classList.remove('talking');
-      if (!sayWarned){ sayWarned = true; toast('이 기기에서는 소리로 읽어 주기가 잘 안 돼요. 독음을 보고 읽어 봐요.'); }
-    }
-  }
-
   /* ---------------- 토스트 ---------------- */
   var toastTimer = null;
   function toast(msg){
@@ -962,10 +953,6 @@
         panels[j].className = 'panel' + (panels[j].id === 'p-' + name ? ' on' : '');
       }
       if (name === 'mission') renderMission();
-      return;
-    }
-    if (act === 'say'){
-      say(el.getAttribute('data-say'), el);
       return;
     }
     if (act === 'char'){
