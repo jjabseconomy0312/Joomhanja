@@ -115,10 +115,13 @@
   .cchip{font-size:9.5px;font-weight:800;color:var(--blue);background:var(--bluesoft);border:1px solid var(--blueline);
     border-radius:999px;padding:2px 7px;letter-spacing:0}
 
-  .cc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:11px;background:var(--card);
-    border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 11px;margin-bottom:9px;
+  .cc{background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 12px;margin-bottom:9px;
     box-shadow:var(--sh);transition:background .2s,border-color .2s}
   .cc.done{background:var(--card2);border-color:var(--redline)}
+  /* 위 줄: 큰 한자 + 훈음·뜻·자형 풀이 / 아래 줄: 예시 단어와 완료 버튼이 카드 폭을 꽉 채운다 */
+  .cc-top{display:grid;grid-template-columns:92px minmax(0,1fr);gap:11px;align-items:start}
+  .cc-bot{margin-top:12px;padding-top:11px;border-top:1px solid var(--line2)}
   .gwrap{position:relative;width:92px}
   .grid{width:92px;height:92px;border:1.5px solid var(--redline);border-radius:9px;background:var(--card2);
     display:grid;place-items:center;position:relative;overflow:hidden}
@@ -140,30 +143,30 @@
   .lvl.l4{color:var(--red);background:var(--redsoft);border-color:var(--redline)}
   .lvl.p5,.lvl.p4{color:var(--muted);background:var(--card2);border-color:var(--line)}
   .cbody{min-width:0}
-  .hun{font-family:Hahmlet,Georgia,serif;font-size:21px;font-weight:700;line-height:1.25}
-  .gloss{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .hun{font-family:Hahmlet,Georgia,serif;font-size:22px;font-weight:700;line-height:1.25}
+  .gloss{font-size:12.5px;color:var(--muted);margin-top:2px}
   .meta{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:0}
-  .tip{font-size:11.5px;line-height:1.55;color:var(--ink2);margin:7px 0 0;padding-left:8px;border-left:2px solid var(--line2)}
-  /* ---------- 예시 단어: 한자 크게·진하게 · 글자별 훈음 · 뜻 · 예문 ---------- */
-  .wwords{display:grid;gap:6px;margin-top:8px}
-  .wrow{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px 9px}
+  .tip{font-size:12.5px;line-height:1.6;color:var(--ink2);margin:8px 0 0;padding-left:9px;border-left:2px solid var(--line2)}
+  /* ---------- 예시 단어: 한자 크게·진하게 · 글자별 훈음 칩 · 뜻 · 예문 ---------- */
+  .wwords{display:grid;gap:7px;margin:0}
+  .wrow{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px 11px;min-width:0}
   .cc.done .wrow{background:var(--card)}
-  .wmain{min-width:0}
-  .whd{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .whd b{font-family:Hahmlet,Georgia,serif;font-size:21px;font-weight:800;line-height:1.2;letter-spacing:.04em;color:var(--ink)}
-  .whd span{font-size:12px;font-weight:800;color:var(--ink2)}
-  /* 글자마다 무슨 자인지 — 批(비평할 비) · 判(판단할 판) */
-  .whun{display:flex;flex-wrap:wrap;align-items:baseline;margin:5px 0 0;font-size:12px;line-height:1.55;color:var(--ink2)}
-  .whun span{display:inline-flex;align-items:baseline;white-space:nowrap}
-  .whun span + span::before{content:"·";margin:0 8px 0 1px;color:var(--muted)}
-  .whun b{font-family:Hahmlet,Georgia,serif;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin-right:1px}
-  .whun i{font-style:normal;font-weight:700;color:var(--ink2)}
-  .wmn{font-size:10.5px;line-height:1.45;color:var(--ink2);margin:4px 0 0}
-  .wex2{font-size:10.5px;line-height:1.5;margin:3px 0 0;padding-left:6px;border-left:2px solid var(--line2)}
+  .whd{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .whd b{font-family:Hahmlet,Georgia,serif;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:.05em;color:var(--ink)}
+  .whd span{font-size:14px;font-weight:800;color:var(--ink2);letter-spacing:0}
+  /* 글자마다 무슨 자인지 — 批 비평할 비 · 判 판단할 판 (칩 두 개가 한 줄에) */
+  .whun{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+  .whun span{display:inline-flex;align-items:baseline;gap:6px;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:3px 9px 4px;white-space:nowrap}
+  .cc.done .whun span{background:var(--card2)}
+  .whun b{font-family:Hahmlet,Georgia,serif;font-size:17px;font-weight:800;line-height:1.15;letter-spacing:.02em;color:var(--ink)}
+  .whun i{font-style:normal;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink2)}
+  .wmn{font-size:13px;line-height:1.5;color:var(--ink2);margin:9px 0 0}
+  .wex2{font-size:13.5px;line-height:1.75;color:var(--ink);margin:9px 0 0;padding:1px 0 1px 10px;border-left:3px solid var(--redline)}
   .wex2 b{font-weight:800;color:var(--red)}
-  .wexm{font-size:10px;line-height:1.45;color:var(--muted);margin:2px 0 0}
-  .cbtn{margin-top:8px;width:100%;max-width:340px;display:block;border:1px solid var(--redline);background:var(--redsoft);color:var(--red);
-    font-size:12px;font-weight:800;border-radius:10px;padding:8px;cursor:pointer;transition:transform .1s}
+  .wexm{font-size:12.5px;line-height:1.55;color:var(--muted);margin:6px 0 0}
+  .cbtn{margin-top:11px;width:100%;display:block;border:1px solid var(--redline);background:var(--redsoft);color:var(--red);
+    font-size:13px;font-weight:800;border-radius:10px;padding:11px;cursor:pointer;transition:transform .1s}
   .cbtn:active{transform:scale(.985)}
   .cc.done .cbtn{background:transparent;border-color:var(--line);color:var(--muted)}
 
@@ -322,7 +325,8 @@
   .anote{font-size:9.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
 
   @media (min-width:720px){
-    .cc{grid-template-columns:104px minmax(0,1fr)}
+    .cc-top{grid-template-columns:104px minmax(0,1fr)}
+    .wwords{grid-template-columns:1fr 1fr;align-items:stretch}
     .gwrap{width:104px}
     .grid,.stamp{width:104px;height:104px}
     .glyph{font-size:54px}
@@ -612,7 +616,7 @@
     for (i = 0; i < hanja.length; i++){
       ch = hanja.charAt(i);
       if (!HUN[ch]) continue;
-      parts.push('<span><b>' + esc(ch) + '</b><i>(' + esc(HUN[ch]) + ')</i></span>');
+      parts.push('<span><b>' + esc(ch) + '</b><i>' + esc(HUN[ch]) + '</i></span>');
     }
     return parts.length ? '<p class="whun">' + parts.join('') + '</p>' : '';
   }
@@ -621,13 +625,13 @@
     return '<div class="wwords">' + list.map(function(hanja){
       var w = wordOf(active, hanja);
       var ex = w ? esc(w.ex).replace(/\[\[(.+?)\]\]/g, '<b>$1</b>') : '';
-      return '<div class="wrow"><div class="wmain">' +
+      return '<div class="wrow">' +
           '<div class="whd"><b>' + esc(hanja) + '</b>' + (w ? '<span>' + esc(w.read) + '</span>' : '') + '</div>' +
           hunLine(hanja) +
           (w ? '<p class="wmn">' + esc(w.mean) + '</p>' : '') +
           (w ? '<p class="wex2">' + ex + '</p>' : '') +
           (w && w.exmean ? '<p class="wexm">→ ' + esc(w.exmean) + '</p>' : '') +
-        '</div></div>';
+        '</div>';
     }).join('') + '</div>';
   }
 
@@ -642,16 +646,20 @@
     charcards.innerHTML = set.chars.map(function(c){
       var done = lsGet('hanja.s.' + active + '.' + c.ch) === '1';
       return '<article class="cc' + (done ? ' done' : '') + '" id="cc-' + esc(c.ch) + '">' +
-        '<div class="gwrap">' +
-          '<div class="grid"><span class="glyph">' + esc(c.ch) + '</span></div>' +
-          '<span class="stamp">完</span>' +
-          '<div class="cap"><b class="' + levelClass(c.level) + '" title="한국어문회 ' + esc(c.level) + '">' + levelLabel(c.level) + '</b><br>' +
-            '부수 ' + esc(c.radical) + ' · ' + c.strokes + '획</div>' +
+        '<div class="cc-top">' +
+          '<div class="gwrap">' +
+            '<div class="grid"><span class="glyph">' + esc(c.ch) + '</span></div>' +
+            '<span class="stamp">完</span>' +
+            '<div class="cap"><b class="' + levelClass(c.level) + '" title="한국어문회 ' + esc(c.level) + '">' + levelLabel(c.level) + '</b><br>' +
+              '부수 ' + esc(c.radical) + ' · ' + c.strokes + '획</div>' +
+          '</div>' +
+          '<div class="cbody">' +
+            '<div class="hun">' + esc(c.hun) + '</div>' +
+            '<div class="gloss">' + esc(c.gloss) + '</div>' +
+            '<p class="tip">' + esc(c.tip) + '</p>' +
+          '</div>' +
         '</div>' +
-        '<div class="cbody">' +
-          '<div class="hun">' + esc(c.hun) + '</div>' +
-          '<div class="gloss">' + esc(c.gloss) + '</div>' +
-          '<p class="tip">' + esc(c.tip) + '</p>' +
+        '<div class="cc-bot">' +
           wordRows(c.words) +
           '<button class="cbtn" data-act="char" data-ch="' + esc(c.ch) + '">' + (done ? '✓ 학습 완료' : '학습 완료') + '</button>' +
         '</div>' +
