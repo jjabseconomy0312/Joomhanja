@@ -569,10 +569,20 @@
     return lv;
   }
 
+  /* 그 날짜 단어 목록에 없는 예시 단어는 여기서 채운다(한자 카드에만 나오는 말) */
+  var EXTRA_WORDS = {
+    "遺物": { hanja: "遺物", read: "유물", mean: "옛사람이 남겨 둔 물건",
+      ex: "박물관에서 옛 [[유물]]을 살펴보았다.",
+      exmean: "박물관에서 옛사람이 남긴 물건을 살펴보았다는 뜻이에요." },
+    "分量": { hanja: "分量", read: "분량", mean: "무게나 많고 적은 정도",
+      ex: "숙제 [[분량]]이 생각보다 많았다.",
+      exmean: "숙제의 많고 적은 정도가 생각보다 많았다는 뜻이에요." }
+  };
   /* 그 날짜 단어 목록에서 한자어로 찾는다 */
   function wordOf(date, hanja){
     var set = setOf(date);
     for (var i = 0; i < set.words.length; i++){ if (set.words[i].hanja === hanja) return set.words[i]; }
+    if (Object.prototype.hasOwnProperty.call(EXTRA_WORDS, hanja)) return EXTRA_WORDS[hanja];
     return null;
   }
   /* 예시 단어 — 읽어주기 단추 + 한자어·독음 + 뜻 + 예문 + 그 예문의 뜻 */
