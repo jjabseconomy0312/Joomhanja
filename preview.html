@@ -45,13 +45,13 @@
         }
         setTimeout(function () {
           var t = d.querySelector(sel);
-          if (t) w.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + w.scrollY - 86));
+          if (t) w.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + w.scrollY - 58));
         }, 200);
       } catch (e) { ERR.push('frame:' + e); }
     });
     return f;
   }
-  make('quiz', 'f-quiz', '#p-quiz .qc');
+  make('quiz', 'f-quiz', '#p-quiz .qbar');
   make('review', 'f-review', '#p-review .rbar');
   make('review', 'f-detail', '#p-review .qc .qex');
   window.__errors = ERR;
