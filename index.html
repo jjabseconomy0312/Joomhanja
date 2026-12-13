@@ -368,9 +368,12 @@
   /* ---------- 아빠 관리자(숨김) ---------- */
   .adminv{position:fixed;inset:0;z-index:100}
   .adminmask{position:absolute;inset:0;background:rgba(0,0,0,.5)}
-  .admindrawer{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;
+  .admindrawer{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:hidden;
+    display:flex;flex-direction:column;
     background:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);
-    padding:14px 14px calc(20px + env(safe-area-inset-bottom))}
+    padding:14px 14px calc(12px + env(safe-area-inset-bottom))}
+  .adminbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 2px 4px}
+  .adminfootwrap{flex:0 0 auto;margin-top:6px;padding-top:8px;border-top:1px solid var(--line2)}
   .adminhead{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
   .adminhead b{font-size:15.5px;display:block}
   .adminhead span{font-size:12px;color:var(--muted);display:block;margin-top:2px}
@@ -388,7 +391,8 @@
   .arow .d{font-size:12.5px;font-weight:800}
   .abar{height:5px;background:var(--line2);border-radius:999px;overflow:hidden;margin-top:3px}
   .abar b{display:block;height:100%;background:var(--red)}
-  .arow .m{font-size:11px;color:var(--muted);margin-top:2px}
+  .arow .m{font-size:11px;color:var(--muted);margin-top:2px;display:block;word-break:keep-all}
+  .arow .m2{font-size:11px;color:var(--muted);display:block;word-break:keep-all;letter-spacing:0}
   .arow .r{font-size:11.5px;font-weight:800;text-align:right;color:var(--muted)}
   .arow .r.done{color:var(--ok)}
   .aempty{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
@@ -396,6 +400,14 @@
   .afoot button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink2);
     border-radius:10px;padding:9px;font-size:13.5px;font-weight:800;cursor:pointer}
   .anote{font-size:11.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+  /* 맨 아래 — 조회 시각과 큰 새로고침 단추(본문이 스크롤돼도 늘 같은 자리) */
+  .arefresh{font-size:12px;color:var(--muted);text-align:center;margin:0 0 6px}
+  .areload{display:block;width:100%;border:1px solid var(--red);background:var(--red);color:#fffdf9;
+    font-family:inherit;font-size:17px;font-weight:900;letter-spacing:-.02em;border-radius:12px;
+    padding:13px 10px;cursor:pointer;box-shadow:0 10px 20px -14px rgba(168,58,44,.9)}
+  @media (prefers-color-scheme:dark){ .areload{color:#131109} }
+  .areload:active{transform:scale(.985)}
+  .areload[disabled]{opacity:.6;cursor:default}
 
   @media (min-width:720px){
     .cc-top{grid-template-columns:104px minmax(0,1fr)}
@@ -1300,7 +1312,11 @@
         '<header class="adminhead"><div><b>🔐 아빠용 학습 실적</b>' +
           '<span>서준이 화면에는 보이지 않아요 · 제목 5번 탭으로만 열려요</span></div>' +
           '<button class="adminx" data-act="admin-close" aria-label="닫기">✕</button></header>' +
-        '<div id="adminbody"><p class="aempty">실적을 불러오는 중…</p></div>' +
+        '<div id="adminbody" class="adminbody"><p class="aempty">실적을 불러오는 중…</p></div>' +
+        '<div class="adminfootwrap">' +
+          '<p class="arefresh" id="adminwhen">이 기기 기록 조회 —</p>' +
+          '<button class="areload" id="adminreload" data-act="admin-reload">🔄 새로고침</button>' +
+        '</div>' +
       '</section>';
     document.body.appendChild(el);
     adminBox = el;
@@ -1316,23 +1332,39 @@
       return new Date(t).toLocaleString('ko-KR', { timeZone:'Asia/Seoul', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
     } catch(e){ return String(iso); }
   }
+  function clockNow(){
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  /* 좁은 줄에 쓰는 짧은 시각 — 12/13 02:33 (서울) */
+  function adminStamp(iso){
+    if (!iso) return '—';
+    var t = Date.parse(iso);
+    if (!isFinite(t)) return String(iso);
+    var d = new Date(t + 9 * 3600 * 1000);
+    return (d.getUTCMonth() + 1) + '/' + pad2(d.getUTCDate()) + ' ' +
+      pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
 
   function adminRender(d){
     var box = document.getElementById('adminbody');
     if (!box) return;
     if (!d || !d.ok){
-      box.innerHTML = '<p class="aempty">실적을 불러오지 못했어요.<br>이 기기의 브라우저 저장소를 읽을 수 없습니다.</p>';
+      box.innerHTML = '<p class="aempty">실적을 불러오지 못했어요.<br>이 기기의 브라우저 저장소를 읽을 수 없습니다.</p>' + adminFoot(null);
+      adminSetWhen(clockNow() + ' · 불러오지 못함');
+      adminSetBusy(false);
       return;
     }
     var s = d.summary || {};
+    var win = s.window_days ? (' / ' + s.window_days + '일') : '';
     var html = '<div class="agrid">' +
-      '<div class="acard"><div class="k">총 성공</div><div class="v">' + adminNum(s.days_completed) + '일</div>' +
-        '<div class="s">학습한 날 ' + adminNum(s.days_studied) + '일</div></div>' +
+      '<div class="acard"><div class="k">미션 성공</div><div class="v">' + adminNum(s.days_completed) + '일</div>' +
+        '<div class="s">학습한 날 ' + adminNum(s.days_studied) + '일' + win + '</div></div>' +
       '<div class="acard"><div class="k">연속 성공</div><div class="v">' + adminNum(s.streak) + '일</div>' +
         '<div class="s">최고 ' + adminNum(s.best_streak) + '일</div></div>' +
       '<div class="acard"><div class="k">평균 정답률</div><div class="v">' + (s.avg_correct_pct == null ? '—' : s.avg_correct_pct + '%') + '</div>' +
         '<div class="s">' + adminNum(s.total_correct) + '/' + adminNum(s.total_questions) + '문항</div></div>' +
-      '<div class="acard"><div class="k">최근 학습</div><div class="v" style="font-size:15px">' + adminWhen(s.last_study_at) + '</div>' +
+      '<div class="acard"><div class="k">최근 학습</div><div class="v" style="font-size:15px">' + adminStamp(s.last_study_at) + '</div>' +
         '<div class="s">' + (s.last_study_date ? String(s.last_study_date).slice(5).replace('-','/') + ' 학습' : '기록 없음') + '</div></div>' +
     '</div>';
 
@@ -1343,39 +1375,74 @@
     } else {
       html += days.map(function(day){
         var pct = day.progress_pct || 0;
+        var l1 = '진도 ' + pct + '% · 정답 ' + (day.quiz_correct || 0) + '/' + (day.quiz_total || 0);
+        if (day.chars_total) l1 += ' · 한자 ' + (day.chars_done || 0) + '/' + day.chars_total;
+        if (day.words_total) l1 += ' · 단어 ' + (day.words_done || 0) + '/' + day.words_total;
+        var l2 = adminStamp(day.updated_at);
+        if (day.quiz_total && day.quiz_done != null) l2 = '푼 문제 ' + day.quiz_done + '/' + day.quiz_total + ' · ' + l2;
+        if (day.review_total) l2 = '복습 ' + (day.review_done || 0) + '/' + day.review_total +
+          ((day.review_done || 0) ? '(정답 ' + (day.review_correct || 0) + ')' : '') + ' · ' + l2;
         return '<div class="arow">' +
           '<span class="d">' + String(day.date).slice(5).replace('-', '/') + '</span>' +
           '<span><span class="abar"><b style="width:' + Math.max(0, Math.min(100, pct)) + '%"></b></span>' +
-            '<span class="m">진도 ' + pct + '% · 정답 ' + (day.quiz_correct || 0) + '/' + (day.quiz_total || 0) +
-            ' · ' + adminWhen(day.updated_at) + '</span></span>' +
+            '<span class="m">' + l1 + '</span>' +
+            '<span class="m2">' + l2 + '</span></span>' +
           '<span class="r' + (day.completed ? ' done' : '') + '">' + (day.completed ? '✅ 달성' : '진행 중') + '</span>' +
         '</div>';
       }).join('');
     }
     html += '</div>';
-    html += '<div class="afoot">' +
-      '<button data-act="admin-reload">🔄 새로고침</button>' +
-      '<button data-act="admin-close">닫기</button></div>' +
-      '<p class="anote">이 판은 서버 없이 이 기기의 브라우저(localStorage)에만 기록해요. ' +
-      '그래서 이 화면은 지금 열린 기기에서 학습한 기록만 보여 줍니다. ' +
-      '다른 기기(서준이 폰 등)에서 학습한 기록은 그 기기에서 열어야 보여요.</p>';
+    html += adminFoot(d);
     box.innerHTML = html;
+    adminSetWhen(d.server_time ? adminStamp(d.server_time) : clockNow());
+    adminSetBusy(adminLoading);
+  }
+
+  function adminSetWhen(text){
+    var el = document.getElementById('adminwhen');
+    if (el) el.textContent = '이 기기 기록 조회 ' + text;
+  }
+
+  /* 본문 맨 끝 — 설명 (새로고침은 화면 아래 고정 줄) */
+  function adminFoot(d){
+    return '<p class="anote">이 판은 서버 없이 이 기기의 브라우저(localStorage)에만 기록해요. ' +
+      '그래서 이 화면은 지금 열린 기기에서 학습한 기록만 보여 줍니다. ' +
+      '다른 기기(서준이 폰 등)에서 학습한 기록은 그 기기에서 열어야 보여요.</p>' +
+      '<div class="afoot"><button data-act="admin-close">닫기</button></div>';
+  }
+
+  var adminLoading = false, adminHasData = false;
+  function adminSetBusy(busy){
+    var btn = document.getElementById('adminreload');
+    if (!btn) return;
+    btn.disabled = !!busy;
+    btn.textContent = busy ? '⏳ 불러오는 중…' : '🔄 새로고침';
   }
 
   /* 정적 판의 아빠용 실적 — 서버 대신 이 기기의 localStorage에서 모아 같은 모양으로 만든다. */
   function localDays(){
     var out = [];
     for (var i = 0; i < DATES.length; i++){
-      var date = DATES[i].d, c = counts(date), done = missionDone(date);
-      if (!c.done && !done) continue;
+      var date = DATES[i].d, c = counts(date), set = setOf(date), done = missionDone(date);
+      var rv = (date === REVIEW_DATE) ? rvStats() : { done: 0, ok: 0, total: 0 };
+      if (!c.done && !done && !rv.done) continue;
       out.push({
         date: date,
         set_day: DATES[i].day,
         progress_pct: c.pct,
         quiz_correct: c.qok,
-        quiz_total: setOf(date).quiz.length,
+        quiz_total: set.quiz.length,
+        quiz_done: c.q,
+        chars_done: c.s,
+        chars_total: set.chars.length,
+        words_done: c.w,
+        words_total: set.words.length,
+        review_done: rv.done,
+        review_correct: rv.ok,
+        review_total: rv.total,
         completed: done ? 1 : 0,
-        updated_at: lsGet('hanja.t.' + date) || ''
+        updated_at: lsGet('hanja.t.' + date) || '',
+        derived: true
       });
     }
     return out;
@@ -1383,34 +1450,46 @@
 
   function adminLoad(){
     var box = document.getElementById('adminbody');
-    if (box && adminDirty) box.innerHTML = '<p class="aempty">실적을 불러오는 중…</p>';
-    var days = localDays(), doneN = 0, studyN = 0, tq = 0, tok = 0, last = null, i;
-    for (i = 0; i < days.length; i++){
-      if (days[i].completed) doneN++;
-      if (days[i].progress_pct > 0) studyN++;
-      tq += days[i].quiz_total;
-      tok += days[i].quiz_correct;
-      if (!last || (days[i].updated_at || '') >= (last.updated_at || '')) last = days[i];
+    if (!box || adminLoading) return;
+    adminLoading = true;
+    adminSetBusy(true);
+    if (!adminHasData) box.innerHTML = '<p class="aempty">실적을 불러오는 중…</p>';
+    try {
+      var days = localDays(), doneN = 0, studyN = 0, tq = 0, tok = 0, last = null, i;
+      for (i = 0; i < days.length; i++){
+        if (days[i].completed) doneN++;
+        if (days[i].progress_pct > 0 || days[i].quiz_correct > 0 || days[i].quiz_done || days[i].review_done) studyN++;
+        tq += days[i].quiz_total;
+        tok += days[i].quiz_correct;
+        if (!last || (days[i].updated_at || '') >= (last.updated_at || '')) last = days[i];
+      }
+      var st = streakInfo();
+      adminDirty = false;
+      adminHasData = true;
+      adminRender({
+        ok: true,
+        source: 'local',
+        server_time: new Date().toISOString(),
+        summary: {
+          days_completed: doneN,
+          days_studied: studyN,
+          window_days: DATES.length,
+          streak: st.n,
+          streak_start: st.start,
+          best_streak: st.best,
+          avg_correct_pct: tq ? Math.round(tok * 100 / tq) : null,
+          total_correct: tok,
+          total_questions: tq,
+          last_study_at: last ? last.updated_at : null,
+          last_study_date: last ? last.date : null
+        },
+        days: days
+      });
+    } catch(e){
+      adminRender(null);
     }
-    var st = streakInfo();
-    adminDirty = false;
-    adminRender({
-      ok: true,
-      source: 'local',
-      summary: {
-        days_completed: doneN,
-        days_studied: studyN,
-        streak: st.n,
-        streak_start: st.start,
-        best_streak: st.best,
-        avg_correct_pct: tq ? Math.round(tok * 100 / tq) : null,
-        total_correct: tok,
-        total_questions: tq,
-        last_study_at: last ? last.updated_at : null,
-        last_study_date: last ? last.date : null
-      },
-      days: days
-    });
+    adminLoading = false;
+    adminSetBusy(false);
   }
 
   function openAdmin(){
@@ -1432,8 +1511,12 @@
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('[data-act="admin-close"]')){ closeAdmin(); return; }
-    if (t.closest('[data-act="admin-reload"]')){ adminDirty = true; adminLoad(); return; }
+    if (t.closest('[data-act="admin-reload"]')){ adminLoad(); return; }
   }, true);
+
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && adminOpen) adminLoad();
+  });
 
   var taps = [];
   document.addEventListener('click', function(e){
