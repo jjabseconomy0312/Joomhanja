@@ -2,7 +2,7 @@
    index.html(화면)은 항상 네트워크를 먼저 보고, 실패하면 저장해 둔 사본을 연다.
    그래야 새 날짜 학습지를 푸시했을 때 바로 반영되고, 지하철처럼 끊겨도 열린다.
    나머지 파일(아이콘·manifest)은 캐시를 먼저 본다. */
-var CACHE = 'jun-hanja-note-v7';
+var CACHE = 'jun-hanja-note-v8';
 var ASSETS = [
   './',
   './index.html',
