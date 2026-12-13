@@ -1242,6 +1242,12 @@
   document.addEventListener('click', function(e){
     var t = e.target;
     if (!t || !t.closest) return;
+    /* 다시 풀기 확인 대기 중에 다른 곳을 누르면 확인을 접는다 */
+    if (rvArmed && !t.closest('[data-act="rvreset"]')){
+      rvArmed = false;
+      if (rvArmTimer){ clearTimeout(rvArmTimer); rvArmTimer = null; }
+      renderReview();
+    }
     var el = t.closest('[data-act]');
     if (!el) return;
     var act = el.getAttribute('data-act');
@@ -1330,7 +1336,7 @@
         rvArmed = true;
         renderReview();
         if (rvArmTimer) clearTimeout(rvArmTimer);
-        rvArmTimer = setTimeout(function(){ rvArmed = false; renderReview(); }, 4000);
+        rvArmTimer = setTimeout(function(){ rvArmed = false; renderReview(); }, 15000);
         return;
       }
       rvReset();
