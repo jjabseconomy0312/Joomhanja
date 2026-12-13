@@ -59,7 +59,7 @@ cd downloads/gh-jun-hanja-note
 git add -A && git commit -m "12/13~ 새 학습지" && git push
 ```
 
-> `sw.js`의 `CACHE` 이름(지금은 `jun-hanja-note-v9`)을 함께 올려 주면 확실히 새 판으로 바뀝니다.
+> `sw.js`의 `CACHE` 이름(지금은 `jun-hanja-note-v10`)을 함께 올려 주면 확실히 새 판으로 바뀝니다.
 
 ## 검색 노출
 
