@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>외워잇 미리보기(390px)</title>
+<style>
+  html,body{margin:0;background:#dfdad0;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif}
+  .row{display:flex;gap:16px;padding:16px;align-items:flex-start;justify-content:center}
+  .phone{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .phone iframe{display:block;width:390px;height:844px;border:0}
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script>
+  /* 390×844 화면에서 두 탭을 나란히 렌더해 확인하는 임시 미리보기 페이지 */
+  var ERR = [];
+  try {
+    localStorage.setItem('hanja.rv.r1', 'no:0');
+    localStorage.setItem('hanja.rv.r2', 'ok');
+    localStorage.setItem('hanja.rv.r3', 'ok');
+    localStorage.setItem('hanja.q.2026-12-08.q1', 'no:0');
+  } catch (e) {}
+  try { sessionStorage.setItem('hanja.active', '2026-12-08'); } catch (e) {}
+
+  function make(tab, id) {
+    var box = document.createElement('div');
+    box.className = 'phone';
+    var f = document.createElement('iframe');
+    f.id = id;
+    f.src = 'index.html?onepage=1';
+    box.appendChild(f);
+    document.getElementById('row').appendChild(box);
+    f.addEventListener('load', function () {
+      try {
+        var w = f.contentWindow, d = f.contentDocument;
+        w.addEventListener('error', function (ev) { ERR.push(String(ev.message)); });
+        var btns = d.querySelectorAll('.tab');
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].getAttribute('data-tab') === tab) btns[i].click();
+        }
+        setTimeout(function () {
+          var first = d.querySelector('#p-' + tab + ' .qc');
+          if (first) w.scrollTo(0, Math.max(0, first.offsetTop - 92));
+        }, 150);
+      } catch (e) { ERR.push('frame:' + e); }
+    });
+    return f;
+  }
+  make('quiz', 'f-quiz');
+  make('review', 'f-review');
+  window.__errors = ERR;
+</script>
+</body>
+</html>

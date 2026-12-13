@@ -1021,7 +1021,7 @@
     }).join('');
     var rb = document.querySelector('[data-act="rvreset"]');
     if (rb){
-      rb.disabled = (st.done === 0 && rvGen() === 0);
+      rb.disabled = (st.done === 0);
       rb.textContent = rvArmed ? '한 번 더 누르면 지워져요' : '다시 풀기';
       rb.className = 'rreset' + (rvArmed ? ' armed' : '');
     }
@@ -1325,7 +1325,7 @@
     }
     if (act === 'rvreset'){
       var rvst = rvStats();
-      if (!rvst.done && !rvGen()) return;
+      if (!rvst.done) return;
       if (!rvArmed){
         rvArmed = true;
         renderReview();
